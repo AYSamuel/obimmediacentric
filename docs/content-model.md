@@ -233,8 +233,8 @@ Uniqueness is per type, except that `section` and `page` share one namespace, be
 the top level of the URL and a section called "about" would shadow the About page.
 
 Every public slug locks after first publish: `article`, `author`, `section`, `page` and `tag`. Tags
-were briefly left editable, but `/tag/<slug>/` is a public URL that gets shared and indexed like any
-other, and a renamed tag would break its old URL with no redirect behind it. To fix a typo in a
+are included because `/tag/<slug>/` is a public URL that gets shared and indexed like any other,
+and a renamed tag would break its old URL with no redirect behind it. To fix a typo in a
 published tag, unpublish it, correct the slug, and publish again.
 
 ---
@@ -252,8 +252,8 @@ working at its old Politics URL, and a mistyped section in a shared link lands o
 Nothing is asked of the publisher and nothing can drift out of sync.
 
 The cost is that any section segment resolves, so the article page must always emit a canonical
-URL built from the current section. A section that is hidden by the visibility rule, or has been
-deleted, never renders an article under it: the route redirects to the current section's URL.
+URL built from the current section. A URL whose section segment names a hidden, deleted or
+nonexistent section is handled the same way: it redirects to the article's current URL.
 
 **Purging the old URL.** When the section changes, the old URL is still cached with the article page
 on it. The publish webhook payload therefore carries both the section before and after the change
@@ -325,7 +325,8 @@ optional.
 - Payload carries `_type` and `slug.current`, and for articles the section reference before and
   after the change: `"sectionBefore": before().section._ref, "sectionAfter": after().section._ref`.
   Webhook projections cannot dereference or run sub-queries, so the endpoint resolves the two IDs
-  to section slugs itself
+  to section slugs itself. `before()` is null on create and `after()` is null on delete, so either
+  value can be missing
 - The endpoint purges the affected URL, the homepage, the section index, and the sitemaps. When the
   two sections differ it purges the old article URL and the old section index as well
 - Reject unsigned requests. An open purge endpoint is a denial-of-service lever

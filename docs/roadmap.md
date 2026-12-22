@@ -53,7 +53,7 @@ request on a `feat/`, `fix/` or `chore/` branch named after the stage, for examp
 | # | Stage | Depends on | Status |
 | --- | --- | --- | --- |
 | S0 | Repository and Sanity studio | None | Done, 22 Dec 2026, PR #1 |
-| S1 | Content model decisions and freeze | S0 | In progress |
+| S1 | Content model decisions and freeze | S0 | Done, 22 Dec 2026, PR #4 |
 | S2 | Seed the studio and click-through test | S1 | Not started |
 | S3 | Publisher guide | S2 | Not started |
 | S4 | Dataset backups | S2 | Not started |
@@ -132,21 +132,22 @@ moved to S2 because the browser was unavailable.
 
 #### S1. Content model decisions and freeze
 
-Depends on: S0. Status: In progress.
+Depends on: S0. Status: Done, 22 Dec 2026, PR #4.
 
 The dataset is empty, so this is the last moment a field rename is free.
 
-- [ ] Decide whether `captionedImage.asset` is renamed (today a photo sits at `featuredImage.asset.asset`)
-- [ ] Rename `audioClip.asset` to `file` (same `audio.asset.asset` problem; added during S1)
-- [ ] Decide whether tag slugs lock after publish
-- [ ] Decide how a published article that changes section redirects, and add the field it needs
-      (for example a list of previous paths)
-- [ ] Apply the decisions to the schema; typecheck, lint, schema validate and build pass
-- [ ] Update `docs/content-model.md`, including its differences table
-- [ ] Redeploy the studio
+- [x] Decide whether `captionedImage.asset` is renamed: renamed to `image`
+- [x] Rename `audioClip.asset` to `file` (same `audio.asset.asset` problem; added during S1)
+- [x] Decide whether tag slugs lock after publish: they lock
+- [x] Decide how a published article that changes section redirects: slug lookup and a 301, so no
+      new field is needed
+- [x] Apply the decisions to the schema; typecheck, lint, schema validate and build pass
+- [x] Update `docs/content-model.md`, including its differences table
+- [x] Redeploy the studio
 
 **Done when:** all three decisions are in the decision log, the schema matches the doc, and the
-studio is redeployed. Any later field change is treated as a migration.
+studio is redeployed. Any later field change is treated as a migration. Met: the deployed schema
+was read back and matches.
 
 #### S2. Seed the studio and click-through test
 
