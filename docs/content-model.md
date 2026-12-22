@@ -203,18 +203,29 @@ quote.
 
 ## Slug locking
 
-Spec rule 2 says slugs lock after first publish so shared links never die. The mechanism is a
-`readOnly` callback on the slug field that returns true once a published version of the document
-exists.
+Spec rule 2 says slugs lock after first publish so shared links never die.
 
-**Verify the published-state check against current documentation before implementing.** Sanity 7
-changed document ID semantics when content releases landed, and the old
-`_id.startsWith('drafts.')` test is no longer the whole story. The current helpers are
-`getPublishedId` and the `sanity::versionOf` GROQ function, both of which appear in Sanity's own
-slug uniqueness example. Use those rather than string-matching the ID.
+**The mechanism is a custom input, not a `readOnly` callback.** An earlier draft of this file
+specified a `readOnly` callback. That cannot work: `readOnly` callbacks are synchronous and only see
+the form value, so they cannot ask whether a published version exists, and in Sanity 7 the
+`useEditState` hook that could is a private internal. Under content releases the `drafts.` prefix
+test is not sufficient either.
 
-Slug uniqueness should use a custom `isUnique` that excludes every version of the document being
-edited, otherwise a document collides with itself.
+`sanity/components/LockedSlugInput.tsx` resolves the published ID with `getPublishedId` (which
+strips `drafts.` and `versions.<release>.` prefixes), asks the dataset whether that document
+exists, and listens so the field locks the moment it is published. It stays locked until the first
+answer arrives, and on a failed check it keeps its previous state rather than unlocking. Unpublishing
+a document unlocks its slug again, which is acceptable: its URL is already dead at that point.
+
+This is a Studio guard. A script with a write token can still change a slug; the frontend's
+redirects are the backstop.
+
+Slug uniqueness uses a custom `isUnique` (`sanity/lib/slug.ts`) that excludes every version of the
+document being edited with `!sanity::versionOf(getPublishedId(_id))`, per Sanity's own example.
+Uniqueness is per type, except that `section` and `page` share one namespace, because both sit at
+the top level of the URL and a section called "about" would shadow the About page.
+
+Tag slugs are unique but not locked, as specified in the tag table above.
 
 ---
 
