@@ -53,7 +53,7 @@ request on a `feat/`, `fix/` or `chore/` branch named after the stage, for examp
 | # | Stage | Depends on | Status |
 | --- | --- | --- | --- |
 | S0 | Repository and Sanity studio | None | Done, 22 Dec 2026, PR #1 |
-| S1 | Content model decisions and freeze | S0 | Not started |
+| S1 | Content model decisions and freeze | S0 | In progress |
 | S2 | Seed the studio and click-through test | S1 | Not started |
 | S3 | Publisher guide | S2 | Not started |
 | S4 | Dataset backups | S2 | Not started |
@@ -132,11 +132,12 @@ moved to S2 because the browser was unavailable.
 
 #### S1. Content model decisions and freeze
 
-Depends on: S0. Status: Not started.
+Depends on: S0. Status: In progress.
 
 The dataset is empty, so this is the last moment a field rename is free.
 
 - [ ] Decide whether `captionedImage.asset` is renamed (today a photo sits at `featuredImage.asset.asset`)
+- [ ] Rename `audioClip.asset` to `file` (same `audio.asset.asset` problem; added during S1)
 - [ ] Decide whether tag slugs lock after publish
 - [ ] Decide how a published article that changes section redirects, and add the field it needs
       (for example a list of previous paths)
@@ -516,7 +517,10 @@ Depends on: S34. Status: Not started.
 
 Depends on: S35. Status: Not started.
 
-- [ ] Implement the S1 mechanism: an article moved to another section keeps working at its old URL
+- [ ] Implement the S1 mechanism: the article route finds the article by slug alone and 301s any
+      URL whose section segment is not the current section; the canonical URL uses the current one
+- [ ] Add `sectionBefore` and `sectionAfter` to the webhook projection and purge the old article
+      URL and old section index when they differ
 
 **Done when:** the old URL returns a 301 to the new one, and the purge covers both.
 
@@ -785,6 +789,10 @@ Newest first.
 
 | Date | Decision | Rationale |
 | --- | --- | --- |
+| 22 Dec 2026 | The image object's photo field is `image`, not `asset` | Removes the `featuredImage.asset.asset` path while the dataset is empty (S1) |
+| 22 Dec 2026 | The audio object's file field is `file`, not `asset` | Same doubled-path problem as images; dataset verified empty (S1) |
+| 22 Dec 2026 | Tag slugs lock after first publish | Tag pages are public URLs; a renamed tag would break shared and indexed links (S1) |
+| 22 Dec 2026 | A section change redirects by slug lookup, no stored previous paths | Article slugs are unique site-wide, so the slug finds the article; nothing to keep in sync, nothing for the publisher to do (S1) |
 | 22 Dec 2026 | This file is the only tracker; the Claude doc copy is no longer maintained | Two copies drift |
 | 22 Dec 2026 | Stages sized to one session and one PR; publisher work on its own track | Small verifiable steps; building continues while the publisher works |
 | 22 Dec 2026 | A stage is marked Done only after its checks are reported and the developer confirms | Done means verified, not written |
@@ -805,9 +813,6 @@ Each question is closed in the stage or item named.
 
 | Question | Closed in |
 | --- | --- |
-| Rename `captionedImage.asset` to avoid the `featuredImage.asset.asset` path? | S1 |
-| Should tag slugs lock after publish? | S1 |
-| How does a section change on a published article redirect? | S1 |
 | Where do dataset exports live, and for how long? | S4 |
 | Which publisher-owned GitHub account or organisation holds the repo? | P2 |
 | Does the publisher want audio, and in what form? | P4 |
