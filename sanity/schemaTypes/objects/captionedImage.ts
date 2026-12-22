@@ -6,7 +6,7 @@ export const captionedImage = defineType({
   type: 'object',
   fields: [
     defineField({
-      name: 'asset',
+      name: 'image',
       title: 'Image',
       type: 'image',
       description: 'Use the crop and focus tools so faces are never cut off on small screens.',
@@ -36,7 +36,7 @@ export const captionedImage = defineType({
     }),
   ],
   preview: {
-    select: {title: 'caption', subtitle: 'alt', media: 'asset'},
+    select: {title: 'caption', subtitle: 'alt', media: 'image'},
     prepare: ({title, subtitle, media}) => ({
       title: title || subtitle || 'Image',
       subtitle: title ? subtitle : undefined,

@@ -6,7 +6,7 @@ export const audioClip = defineType({
   type: 'object',
   fields: [
     defineField({
-      name: 'asset',
+      name: 'file',
       title: 'Audio file',
       type: 'file',
       options: {accept: 'audio/*'},
@@ -19,7 +19,7 @@ export const audioClip = defineType({
     }),
   ],
   preview: {
-    select: {title: 'caption', filename: 'asset.asset.originalFilename'},
+    select: {title: 'caption', filename: 'file.asset.originalFilename'},
     prepare: ({title, filename}) => ({title: title || filename || 'Audio clip'}),
   },
 })

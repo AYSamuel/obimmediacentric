@@ -143,7 +143,7 @@ export const article = defineType({
       title: 'headline',
       section: 'section.title',
       publishedAt: 'publishedAt',
-      media: 'featuredImage.asset',
+      media: 'featuredImage.image',
     },
     prepare: ({title, section, publishedAt, media}) => {
       const date = publishedAt

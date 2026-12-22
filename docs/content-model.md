@@ -79,7 +79,7 @@ means adding a token and extending this list, which is the correct amount of fri
 | Field | Type | Required | Rules |
 | --- | --- | --- | --- |
 | `title` | string | yes | |
-| `slug` | slug | yes | source `title`, unique |
+| `slug` | slug | yes | source `title`, unique, locked after first publish |
 
 ### page
 
@@ -115,10 +115,14 @@ Singleton. Fixed document ID `siteSettings`.
 
 | Field | Type | Required | Rules |
 | --- | --- | --- | --- |
-| `asset` | image | yes | `options: { hotspot: true }` |
+| `image` | image | yes | `options: { hotspot: true }` |
 | `alt` | string | **yes** | enforced in the schema. Publishing is blocked without it |
 | `caption` | string | no | |
 | `credit` | string | no | defaults to the publication name at render time, not in the data |
+
+The photo field is `image`, not `asset`, because Sanity's own image type already holds an `asset`
+reference. Naming the field `asset` too would put a featured photo at `featuredImage.asset.asset`;
+as `image` it reads `featuredImage.image.asset`.
 
 Hotspot is on so the publisher controls cropping himself. Without it, every responsive crop is a
 centre crop and heads get cut off.
@@ -127,8 +131,11 @@ centre crop and heads get cut off.
 
 | Field | Type | Required |
 | --- | --- | --- |
-| `asset` | file | yes |
+| `file` | file | yes |
 | `caption` | string | no |
+
+Named `file` for the same reason the image object's field is `image`: Sanity's file type already
+holds an `asset` reference, so the path reads `audio.file.asset`, not `audio.asset.asset`.
 
 ### socialLink
 
@@ -225,9 +232,32 @@ document being edited with `!sanity::versionOf(getPublishedId(_id))`, per Sanity
 Uniqueness is per type, except that `section` and `page` share one namespace, because both sit at
 the top level of the URL and a section called "about" would shadow the About page.
 
-Tag slugs are unique but not locked, as specified in the tag table above.
+Every public slug locks after first publish: `article`, `author`, `section`, `page` and `tag`. Tags
+are included because `/tag/<slug>/` is a public URL that gets shared and indexed like any other,
+and a renamed tag would break its old URL with no redirect behind it. To fix a typo in a
+published tag, unpublish it, correct the slug, and publish again.
 
 ---
+
+## Article URLs and section changes
+
+An article lives at `/<section>/<slug>/`. Article slugs are unique across the whole site, not per
+section, so the slug alone identifies the article and the section segment is for readers and
+search.
+
+**No field records old paths.** The article route looks the article up by slug only, then compares
+the section in the URL with the article's current section. If they match, it renders. If they do
+not, it returns a 301 to the current URL. An article moved from Politics to Business therefore keeps
+working at its old Politics URL, and a mistyped section in a shared link lands on the story too.
+Nothing is asked of the publisher and nothing can drift out of sync.
+
+The cost is that any section segment resolves, so the article page must always emit a canonical
+URL built from the current section. A URL whose section segment names a hidden, deleted or
+nonexistent section is handled the same way: it redirects to the article's current URL.
+
+**Purging the old URL.** When the section changes, the old URL is still cached with the article page
+on it. The publish webhook payload therefore carries both the section before and after the change
+(see below), and the endpoint purges both article URLs and both section indexes.
 
 ## Dataset visibility
 
@@ -292,8 +322,13 @@ optional.
 
 - Trigger on create, update and delete for `article`, `section`, `page` and `siteSettings`
 - POST to a site endpoint, signed with `SANITY_WEBHOOK_SECRET`
-- Payload carries `_type` and `slug.current`
-- The endpoint purges the affected URL, the homepage, the section index, and the sitemaps
+- Payload carries `_type` and `slug.current`, and for articles the section reference before and
+  after the change: `"sectionBefore": before().section._ref, "sectionAfter": after().section._ref`.
+  Webhook projections cannot dereference or run sub-queries, so the endpoint resolves the two IDs
+  to section slugs itself. `before()` is null on create and `after()` is null on delete, so either
+  value can be missing
+- The endpoint purges the affected URL, the homepage, the section index, and the sitemaps. When the
+  two sections differ it purges the old article URL and the old section index as well
 - Reject unsigned requests. An open purge endpoint is a denial-of-service lever
 
 ---
@@ -318,6 +353,10 @@ document history.
 | `author.bio` is plain text, not block content | A bio is one paragraph. Block content invites a formatted essay |
 | Tables removed from block content | Resolves a mismatch with `components.md`. Plugin dependency and poor editing for something rarely needed |
 | Field-level character limits added throughout | They were unspecified, so they would have been invented or omitted |
+| The image object's `asset` field is named `image` | Avoids the `featuredImage.asset.asset` path, since Sanity's image type already holds an `asset` |
+| The audio object's `asset` field is named `file` | Same reason: avoids `audio.asset.asset` |
+| Tag slugs lock after first publish | Section 5 locks slugs generally; tags are public URLs and get the same rule |
+| A section change redirects by slug lookup, with no stored previous paths | Article slugs are unique site-wide, so the slug alone finds the article. Decided in roadmap S1 |
 
 ## Open
 

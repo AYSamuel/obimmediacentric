@@ -12,8 +12,7 @@ export const tag = defineType({
       type: 'string',
       validation: (rule) => rule.required(),
     }),
-    // docs/content-model.md specifies tag slugs as unique but not locked.
-    slugField({source: 'title', uniqueAmong: ['tag'], lockAfterPublish: false}),
+    slugField({source: 'title', uniqueAmong: ['tag'], lockAfterPublish: true}),
   ],
   preview: {
     select: {title: 'title', subtitle: 'slug.current'},

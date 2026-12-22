@@ -19,8 +19,8 @@ export const author = defineType({
       type: 'captionedImage',
       validation: (rule) =>
         rule
-          .custom((photo: {asset?: unknown} | undefined) =>
-            photo?.asset ? true : 'Add a photo: author pages and Google News both want one.',
+          .custom((photo: {image?: unknown} | undefined) =>
+            photo?.image ? true : 'Add a photo: author pages and Google News both want one.',
           )
           .warning(),
     }),
@@ -52,6 +52,6 @@ export const author = defineType({
     }),
   ],
   preview: {
-    select: {title: 'name', subtitle: 'role', media: 'photo.asset'},
+    select: {title: 'name', subtitle: 'role', media: 'photo.image'},
   },
 })
