@@ -1,0 +1,317 @@
+/* Obimmediacentric design tokens
+ *
+ * Rule: components reference SEMANTIC tokens only (--surface, --text-primary,
+ * --accent, --border). They never reference the raw ramps below. The ramps are
+ * mapped to semantic names per theme, which is what makes dark mode a mapping
+ * rather than a rewrite.
+ *
+ * Every pairing used by the semantic layer is contrast-checked. See
+ * docs/design-system.md for the measured ratios.
+ */
+
+:root {
+  /* ---------------------------------------------------------------
+   * PRIMITIVES. Do not use these directly in components.
+   * --------------------------------------------------------------- */
+
+  /* Neutral ramp, warm. Cold greys make a news site look like a dev tool. */
+  --n-50:  #FAF9F7;
+  --n-100: #F3F1EE;
+  --n-200: #E7E4DF;
+  --n-300: #CFCAC2;
+  --n-400: #A8A29A;
+  --n-500: #6E6960;
+  --n-600: #57534E;
+  --n-700: #3F3B37;
+  --n-800: #292524;
+  --n-900: #1C1917;
+  --n-950: #0A0908;
+  --n-raised-dark: #262220;
+
+  /* Brand: deep petrol. Deliberately not red, so that red keeps its meaning
+   * as the live/breaking signal and nothing else. */
+  --b-50:  #ECF4F6;
+  --b-100: #D5E7EB;
+  --b-200: #AECFD7;
+  --b-300: #7FB0BD;
+  --b-400: #4C8A9C;
+  --b-500: #2A6B7E;
+  --b-600: #1F5464;
+  --b-700: #18424F;
+  --b-800: #12323C;
+  --b-900: #0D242C;
+
+  /* Reserved signal colours */
+  --live-light: #C1121F;
+  --live-dark:  #F2777F;
+  --good-light: #1F6248;
+  --good-dark:  #6FC2A0;
+  --warn-light: #8A4B1F;
+  --warn-dark:  #E0A074;
+
+  /* ---------------------------------------------------------------
+   * TYPE
+   * --------------------------------------------------------------- */
+
+  /* Newsreader is self-hosted, variable, Latin subset. It is the entire font
+   * budget. Body and UI use the system stack and cost zero bytes. */
+  --font-headline: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --text-2xs:  0.6875rem; /* 11px, credits and timestamps only */
+  --text-xs:   0.75rem;
+  --text-sm:   0.875rem;
+  --text-base: 1rem;
+  --text-lg:   1.125rem;
+  --text-xl:   1.25rem;
+  --text-2xl:  1.5rem;
+  --text-3xl:  1.875rem;
+  --text-4xl:  2.25rem;
+  --text-5xl:  3rem;
+
+  /* Article body is its own token: it scales independently of UI text. */
+  --text-article: 1.0625rem;
+  --leading-article: 1.65;
+  --measure-article: 68ch;
+
+  --leading-tight: 1.15;  /* headlines */
+  --leading-snug:  1.35;
+  --leading-normal: 1.5;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  --tracking-tight: -0.015em; /* large headlines only */
+  --tracking-normal: 0;
+  --tracking-wide: 0.04em;    /* section tags, small caps */
+
+  /* ---------------------------------------------------------------
+   * SPACE, RADII, SHADOW
+   * --------------------------------------------------------------- */
+
+  --space-1:  0.25rem;
+  --space-2:  0.5rem;
+  --space-3:  0.75rem;
+  --space-4:  1rem;
+  --space-5:  1.25rem;
+  --space-6:  1.5rem;
+  --space-8:  2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+
+  /* Low radii. Sharp reads serious. */
+  --radius-sm:   2px;
+  --radius-base: 4px;
+  --radius-md:   6px;
+  --radius-lg:   8px;
+  --radius-full: 9999px;
+
+  /* Separation comes from borders, not shadows. Shadows and gradients are what
+   * make a news site look like a template. One shadow, for overlays only. */
+  --shadow-overlay: 0 4px 16px rgb(10 9 8 / 0.14);
+
+  /* ---------------------------------------------------------------
+   * LAYOUT
+   * --------------------------------------------------------------- */
+
+  --container-prose: 42rem;  /* article text */
+  --container-wide:  75rem;  /* homepage and index grids */
+  --gutter: var(--space-4);
+
+  --touch-min: 44px;
+  --touch-comfortable: 48px;
+
+  --header-height: 56px;
+
+  /* Breakpoints are documented here but live in the build config, since custom
+   * properties cannot be used in media queries.
+   * xs 360  sm 480  md 768  lg 1024  xl 1280
+   * 360 is included deliberately: it is a cheap Android, which is the floor
+   * this site is designed against. */
+
+  /* ---------------------------------------------------------------
+   * SEMANTIC LAYER, LIGHT. Components use only these names.
+   * --------------------------------------------------------------- */
+
+  --surface:        var(--n-50);
+  --surface-raised: #FFFFFF;
+  --surface-sunken: var(--n-100);
+  --surface-inverse: var(--n-950);
+
+  --text-primary:   var(--n-900);
+  --text-secondary: var(--n-600);
+  --text-muted:     var(--n-500);
+  --text-inverse:   var(--n-50);
+  --text-on-accent: #FFFFFF;
+
+  --border-subtle:  var(--n-200);
+  --border-default: var(--n-300);
+  --border-control: var(--n-500); /* inputs, buttons: needs 3:1 */
+
+  --accent:         var(--b-600);
+  --accent-hover:   var(--b-700);
+  --accent-subtle:  var(--b-50);
+  --accent-muted:   var(--b-200);
+
+  --live:           var(--live-light);
+  --good:           var(--good-light);
+  --warn:           var(--warn-light);
+
+  --focus-ring: var(--b-500);
+
+  /* Section tags. One hue per section, used on the tag only, never as page
+   * furniture. All verified at 4.5:1 or better against --surface. */
+  --section-news:          #1F5464;
+  --section-politics:      #4A3F8F;
+  --section-business:      #1F6248;
+  --section-sports:        #1B5E20;
+  --section-entertainment: #8A3A6B;
+  --section-features:      #8A4B1F;
+  --section-opinion:       #5A5247;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --text-article: 1.125rem;
+    --gutter: var(--space-6);
+    --header-height: 64px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --gutter: var(--space-8);
+  }
+}
+
+/* -----------------------------------------------------------------
+ * SEMANTIC LAYER, DARK
+ * ----------------------------------------------------------------- */
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --surface:        var(--n-950);
+    --surface-raised: var(--n-raised-dark);
+    --surface-sunken: #050404;
+    --surface-inverse: var(--n-50);
+
+    --text-primary:   var(--n-100);
+    --text-secondary: var(--n-400);
+    --text-muted:     var(--n-400);
+    --text-inverse:   var(--n-950);
+    --text-on-accent: var(--n-950);
+
+    --border-subtle:  var(--n-800);
+    --border-default: var(--n-700);
+    --border-control: var(--n-500);
+
+    --accent:         var(--b-300);
+    --accent-hover:   var(--b-200);
+    --accent-subtle:  var(--b-900);
+    --accent-muted:   var(--b-700);
+
+    --live:           var(--live-dark);
+    --good:           var(--good-dark);
+    --warn:           var(--warn-dark);
+
+    --focus-ring: var(--b-300);
+
+    --shadow-overlay: 0 4px 16px rgb(0 0 0 / 0.5);
+
+    --section-news:          #7FB0BD;
+    --section-politics:      #A79DE4;
+    --section-business:      #6FC2A0;
+    --section-sports:        #7FC784;
+    --section-entertainment: #E093C4;
+    --section-features:      #E0A074;
+    --section-opinion:       #BFB5A6;
+  }
+}
+
+:root[data-theme="dark"] {
+  --surface:        var(--n-950);
+  --surface-raised: var(--n-raised-dark);
+  --surface-sunken: #050404;
+  --surface-inverse: var(--n-50);
+
+  --text-primary:   var(--n-100);
+  --text-secondary: var(--n-400);
+  --text-muted:     var(--n-400);
+  --text-inverse:   var(--n-950);
+  --text-on-accent: var(--n-950);
+
+  --border-subtle:  var(--n-800);
+  --border-default: var(--n-700);
+  --border-control: var(--n-500);
+
+  --accent:         var(--b-300);
+  --accent-hover:   var(--b-200);
+  --accent-subtle:  var(--b-900);
+  --accent-muted:   var(--b-700);
+
+  --live:           var(--live-dark);
+  --good:           var(--good-dark);
+  --warn:           var(--warn-dark);
+
+  --focus-ring: var(--b-300);
+
+  --shadow-overlay: 0 4px 16px rgb(0 0 0 / 0.5);
+
+  --section-news:          #7FB0BD;
+  --section-politics:      #A79DE4;
+  --section-business:      #6FC2A0;
+  --section-sports:        #7FC784;
+  --section-entertainment: #E093C4;
+  --section-features:      #E0A074;
+  --section-opinion:       #BFB5A6;
+}
+
+/* -----------------------------------------------------------------
+ * BASE
+ * ----------------------------------------------------------------- */
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  -webkit-text-size-adjust: 100%;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-headline);
+  line-height: var(--leading-tight);
+  font-weight: var(--weight-semibold);
+  margin: 0;
+}
+
+:where(a):focus-visible,
+:where(button):focus-visible,
+:where(input, select, textarea):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
