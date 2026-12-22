@@ -2,11 +2,12 @@
 
 ## Read these first, in this order
 
-1. `docs/spec.md` — what the site is, routes, build sequence, acceptance criteria
-2. `docs/content-model.md` — the exact Sanity schema, field by field, plus studio configuration
-3. `docs/components.md` — the component hierarchy, the import rule, the JavaScript budget, folder structure
-4. `docs/design-system.md` — the token architecture and the reasoning behind it
-5. `docs/logo.md` — logo usage, minimum sizes, the never-do list
+1. `docs/spec.md`: what the site is, routes, build sequence, acceptance criteria
+2. `docs/content-model.md`: the exact Sanity schema, field by field, plus studio configuration
+3. `docs/components.md`: the component hierarchy, the import rule, the JavaScript budget, folder structure
+4. `docs/design-system.md`: the token architecture and the reasoning behind it
+5. `docs/logo.md`: logo usage, minimum sizes, the never-do list
+6. `docs/roadmap.md`: the build plan. Take the next task from it; work not in it gets added there first
 
 `docs/content-model.md` supersedes section 5 of the spec, which covers the same model in summary.
 Where they differ, the content model file wins and lists the differences at its end.
