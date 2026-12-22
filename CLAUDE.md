@@ -7,7 +7,7 @@
 3. `docs/components.md`: the component hierarchy, the import rule, the JavaScript budget, folder structure
 4. `docs/design-system.md`: the token architecture and the reasoning behind it
 5. `docs/logo.md`: logo usage, minimum sizes, the never-do list
-6. `docs/roadmap.md`: the build plan. Take the next task from it; work not in it gets added there first
+6. `docs/roadmap.md`: the build plan and the only progress tracker. See "Working in stages" below
 
 `docs/content-model.md` supersedes section 5 of the spec, which covers the same model in summary.
 Where they differ, the content model file wins and lists the differences at its end.
@@ -15,6 +15,24 @@ Where they differ, the content model file wins and lists the differences at its 
 The spec is the source of truth. If code and spec disagree, raise it rather than silently picking
 one. If a component you are about to write is not in `docs/components.md`, that is a decision, not a
 detail: add it there at the right tier first.
+
+## Working in stages
+
+All build work follows `docs/roadmap.md`, one stage at a time, in number order.
+
+- **Start of a session:** read the progress table, name the next stage whose dependencies are all
+  Done, and confirm it with the developer before starting. Set it to In progress.
+- **One stage, one branch, one pull request,** named after the stage, for example
+  `feat/s13-image-atom`. Do not start a second stage in the same branch.
+- **Nothing unlisted.** Work that is not in the stage gets added to the roadmap first, in this stage
+  or a later one, then done.
+- **Finishing:** run every "Done when" check and report the evidence. Only after the developer
+  confirms, tick the tasks and mark the stage Done with the date and PR number, in the same PR,
+  before it merges.
+- **Blocked:** mark the stage Blocked with the reason and add the question to the roadmap's open
+  questions.
+- **Decisions** made during a stage go in the roadmap's decision log the same day.
+- **Publisher track** statuses are updated in the next PR after news arrives.
 
 ## What this is
 
