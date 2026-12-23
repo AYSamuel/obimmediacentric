@@ -163,6 +163,9 @@ Depends on: S1. Status: Done, 23 Dec 2026, PR #5.
 - [x] Check the slug locks after publish and stays locked after reload
 - [x] Fix the slug lock so it engages the moment a document is published, not only after a reload
       (found in the click-through; added during S2), then redeploy the studio and retest
+- [x] Apply the PR review fixes: document the seed import command, reset the slug lock per
+      document, show a note when publish state cannot be read, key release versions like the form
+      (from the review of PR #5; added during S2), then redeploy the studio and retest
 - [x] Check a section slug and a page slug cannot collide
 - [x] Delete the test author and article
 
