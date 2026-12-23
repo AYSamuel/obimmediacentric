@@ -219,10 +219,16 @@ the form value, so they cannot ask whether a published version exists, and in Sa
 test is not sufficient either.
 
 `sanity/components/LockedSlugInput.tsx` resolves the published ID with `getPublishedId` (which
-strips `drafts.` and `versions.<release>.` prefixes), asks the dataset whether that document
-exists, and listens so the field locks the moment it is published. It stays locked until the first
-answer arrives, and on a failed check it keeps its previous state rather than unlocking. Unpublishing
-a document unlocks its slug again, which is acceptable: its URL is already dead at that point.
+strips `drafts.` and `versions.<release>.` prefixes) and subscribes to
+`useDocumentStore().pair.editState` for that ID, the same stream the studio's Published badge reads,
+so the field locks the moment the document is published. When the form is editing a release version
+it passes the release name too, so the stream is keyed like the form's own. (A first version ran
+its own `client.listen`, which never fired in the deployed studio; found and replaced in S2.)
+`useDocumentStore` is a beta API and Sanity's documented replacement for `useEditState`. The field
+is locked until the store answers, and resets to locked whenever the document changes. On an error
+it keeps its last answer (locked if there was none) and shows a note telling the publisher to
+reload. Unpublishing a document unlocks its slug again, which is acceptable: its URL is already
+dead at that point.
 
 This is a Studio guard. A script with a write token can still change a slug; the frontend's
 redirects are the backstop.
