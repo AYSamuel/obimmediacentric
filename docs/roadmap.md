@@ -54,7 +54,7 @@ request on a `feat/`, `fix/` or `chore/` branch named after the stage, for examp
 | --- | --- | --- | --- |
 | S0 | Repository and Sanity studio | None | Done, 22 Dec 2026, PR #1 |
 | S1 | Content model decisions and freeze | S0 | Done, 22 Dec 2026, PR #4 |
-| S2 | Seed the studio and click-through test | S1 | Not started |
+| S2 | Seed the studio and click-through test | S1 | In progress |
 | S3 | Publisher guide | S2 | Not started |
 | S4 | Dataset backups | S2 | Not started |
 | S5 | Repository hygiene and studio CI | S4 | Not started |
@@ -151,17 +151,20 @@ was read back and matches.
 
 #### S2. Seed the studio and click-through test
 
-Depends on: S1. Status: Not started.
+Depends on: S1. Status: In progress.
 
-- [ ] Create the seven launch sections: News, Politics, Business, Sports, Entertainment, Features
+- [x] Create the seven launch sections: News, Politics, Business, Sports, Entertainment, Features
       and Interviews, Opinion, with sort order and colour
-- [ ] Create and publish the Settings document (site name, description, banner off)
-- [ ] Click-through in the deployed studio with a test author and article: create, add image with
+- [x] Create and publish the Settings document (site name, description, banner off), both seeded
+      from `sanity/seed/launch.ndjson`
+- [x] Click-through in the deployed studio with a test author and article: create, add image with
       alt text, pick section and author, publish
-- [ ] Check publishing is blocked when alt text is empty
+- [x] Check publishing is blocked when alt text is empty
 - [ ] Check the slug locks after publish and stays locked after reload
-- [ ] Check a section slug and a page slug cannot collide
-- [ ] Delete the test author and article
+- [ ] Fix the slug lock so it engages the moment a document is published, not only after a reload
+      (found in the click-through; added during S2), then redeploy the studio and retest
+- [x] Check a section slug and a page slug cannot collide
+- [x] Delete the test author and article
 
 **Done when:** every check above passes in the deployed studio and only real content remains.
 
@@ -790,6 +793,9 @@ Newest first.
 
 | Date | Decision | Rationale |
 | --- | --- | --- |
+| 23 Dec 2026 | The slug lock reads publish state from the studio's document store, not its own listener | The separate listener never fired in the deployed studio, so slugs stayed editable until a reload; the store is what the Published badge uses (S2) |
+| 22 Dec 2026 | The Features and Interviews section slug is `features` | Section slugs sit in every article URL and lock on publish; the short form shares better on phones and survives a later rename of the title (S2) |
+| 22 Dec 2026 | Launch sections and Settings are seeded from a committed NDJSON file, imported with `--missing` | Repeatable if the dataset is ever rebuilt, and a re-run never overwrites the publisher's edits (S2) |
 | 22 Dec 2026 | The image object's photo field is `image`, not `asset` | Removes the `featuredImage.asset.asset` path while the dataset is empty (S1) |
 | 22 Dec 2026 | The audio object's file field is `file`, not `asset` | Same doubled-path problem as images; dataset verified empty (S1) |
 | 22 Dec 2026 | Tag slugs lock after first publish | Tag pages are public URLs; a renamed tag would break shared and indexed links (S1) |

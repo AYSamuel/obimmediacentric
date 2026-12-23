@@ -1,0 +1,8 @@
+{"_id":"section-news","_type":"section","title":"News","slug":{"_type":"slug","current":"news"},"sortOrder":10,"colorKey":"news"}
+{"_id":"section-politics","_type":"section","title":"Politics","slug":{"_type":"slug","current":"politics"},"sortOrder":20,"colorKey":"politics"}
+{"_id":"section-business","_type":"section","title":"Business","slug":{"_type":"slug","current":"business"},"sortOrder":30,"colorKey":"business"}
+{"_id":"section-sports","_type":"section","title":"Sports","slug":{"_type":"slug","current":"sports"},"sortOrder":40,"colorKey":"sports"}
+{"_id":"section-entertainment","_type":"section","title":"Entertainment","slug":{"_type":"slug","current":"entertainment"},"sortOrder":50,"colorKey":"entertainment"}
+{"_id":"section-features","_type":"section","title":"Features and Interviews","slug":{"_type":"slug","current":"features"},"sortOrder":60,"colorKey":"features"}
+{"_id":"section-opinion","_type":"section","title":"Opinion","slug":{"_type":"slug","current":"opinion"},"sortOrder":70,"colorKey":"opinion"}
+{"_id":"siteSettings","_type":"siteSettings","siteName":"Obimmediacentric","description":"Daily Nigerian news on politics, business, sport and entertainment, reported and told by a broadcaster you can trust.","breakingBanner":{"_type":"breakingBanner","enabled":false}}
