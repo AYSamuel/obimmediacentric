@@ -54,7 +54,7 @@ request on a `feat/`, `fix/` or `chore/` branch named after the stage, for examp
 | --- | --- | --- | --- |
 | S0 | Repository and Sanity studio | None | Done, 22 Dec 2026, PR #1 |
 | S1 | Content model decisions and freeze | S0 | Done, 22 Dec 2026, PR #4 |
-| S2 | Seed the studio and click-through test | S1 | In progress |
+| S2 | Seed the studio and click-through test | S1 | Done, 23 Dec 2026, PR #5 |
 | S3 | Publisher guide | S2 | Not started |
 | S4 | Dataset backups | S2 | Not started |
 | S5 | Repository hygiene and studio CI | S4 | Not started |
@@ -151,7 +151,7 @@ was read back and matches.
 
 #### S2. Seed the studio and click-through test
 
-Depends on: S1. Status: In progress.
+Depends on: S1. Status: Done, 23 Dec 2026, PR #5.
 
 - [x] Create the seven launch sections: News, Politics, Business, Sports, Entertainment, Features
       and Interviews, Opinion, with sort order and colour
@@ -160,13 +160,14 @@ Depends on: S1. Status: In progress.
 - [x] Click-through in the deployed studio with a test author and article: create, add image with
       alt text, pick section and author, publish
 - [x] Check publishing is blocked when alt text is empty
-- [ ] Check the slug locks after publish and stays locked after reload
-- [ ] Fix the slug lock so it engages the moment a document is published, not only after a reload
+- [x] Check the slug locks after publish and stays locked after reload
+- [x] Fix the slug lock so it engages the moment a document is published, not only after a reload
       (found in the click-through; added during S2), then redeploy the studio and retest
 - [x] Check a section slug and a page slug cannot collide
 - [x] Delete the test author and article
 
-**Done when:** every check above passes in the deployed studio and only real content remains.
+**Done when:** every check above passes in the deployed studio and only real content remains. Met:
+the dataset holds only the seven sections and Settings.
 
 #### S3. Publisher guide
 
