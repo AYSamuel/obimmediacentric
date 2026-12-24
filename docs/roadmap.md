@@ -4,7 +4,7 @@ Obimmediacentric launches when build stages S1 to S46 are done in order, alongsi
 P1 to P8. Every session takes its next task from this file, and this file is updated as stages
 finish. It is the only tracker.
 
-Last updated 22 December 2026.
+Last updated 24 December 2026.
 
 | Field | Value |
 | --- | --- |
@@ -55,7 +55,7 @@ request on a `feat/`, `fix/` or `chore/` branch named after the stage, for examp
 | S0 | Repository and Sanity studio | None | Done, 22 Dec 2026, PR #1 |
 | S1 | Content model decisions and freeze | S0 | Done, 22 Dec 2026, PR #4 |
 | S2 | Seed the studio and click-through test | S1 | Done, 23 Dec 2026, PR #5 |
-| S3 | Publisher guide | S2 | Not started |
+| S3 | Publisher guide | S2 | Done, 24 Dec 2026, PR #6 |
 | S4 | Dataset backups | S2 | Not started |
 | S5 | Repository hygiene and studio CI | S4 | Not started |
 | S6 | Design token audit | S5 | Not started |
@@ -174,15 +174,18 @@ the dataset holds only the seven sections and Settings.
 
 #### S3. Publisher guide
 
-Depends on: S2. Status: Not started.
+Depends on: S2. Status: Done, 24 Dec 2026, PR #6.
 
-- [ ] Write `docs/publisher-guide.md` in plain language: sign in, write, add photos and alt text,
+- [x] Write `docs/publisher-guide.md` in plain language: sign in, write, add photos and alt text,
       publish, schedule with the publish date, correct a story, feature on the homepage, breaking
       banner, what not to draft in Sanity (drafts are readable)
-- [ ] Screenshots from the real studio where a step is not obvious
+- [x] Screenshots from the real studio where a step is not obvious
+- [x] Scheduling was promised by spec section 8 but built by no stage: add the tasks to S12 and S30
+      and log the decision (added during S3)
 
 **Done when:** a person who has never seen Sanity can follow it to publish an article. Tested for
-real in P3.
+real in P3. Met for this stage: every step was walked in the deployed studio with a test article,
+since deleted.
 
 #### S4. Dataset backups
 
@@ -277,7 +280,11 @@ Depends on: S11. Status: Not started.
 
 - [ ] `lib/date.ts`: Africa/Lagos time, relative within 24 hours, absolute beyond
 - [ ] `lib/sections.ts`: the one visibility function, threshold 3 in one constant
-- [ ] Unit tests: 0, 2 and 3 articles; date edges at 24 hours and across midnight
+- [ ] Scheduling: an article whose `publishedAt` is in the future is hidden everywhere (article
+      route returns 404, lists, feeds, sitemaps, section counts) until that time; the rule lives in
+      one shared query filter (added during S3)
+- [ ] Unit tests: 0, 2 and 3 articles; date edges at 24 hours and across midnight; an article
+      dated one minute in the future is hidden and counts towards no section
 
 **Done when:** tests pass in CI.
 
@@ -464,11 +471,15 @@ first load.
 Depends on: S29. Status: Not started.
 
 - [ ] Short-TTL edge caching on server-rendered routes
+- [ ] A scheduled article appears within the cache TTL of its `publishedAt`, with no publish event
+      to trigger a purge; decide whether the TTL alone is enough or a scheduled job purges (added
+      during S3)
 - [ ] Purge endpoint verifying the `SANITY_WEBHOOK_SECRET` signature
 - [ ] Tests: unsigned and wrongly signed requests are rejected
 
-**Done when:** an unsigned request gets 401, and a signed one purges the article, homepage, section
-index and sitemaps.
+**Done when:** an unsigned request gets 401, a signed one purges the article, homepage, section
+index and sitemaps, and an article published with a `publishedAt` five minutes ahead appears on
+its own once that time passes.
 
 #### S31. Publish webhook, end to end
 
@@ -797,6 +808,7 @@ Newest first.
 
 | Date | Decision | Rationale |
 | --- | --- | --- |
+| 24 Dec 2026 | Scheduling is a future `publishedAt`: the site hides the article until then, and the cache lets it appear without a publish event | Spec section 8 promises it, but no stage built it; a future-dated story would otherwise go live at once with a future date (S3; tasks added to S12 and S30) |
 | 23 Dec 2026 | The slug lock reads publish state from the studio's document store, not its own listener | The separate listener never fired in the deployed studio, so slugs stayed editable until a reload; the store is what the Published badge uses (S2) |
 | 22 Dec 2026 | The Features and Interviews section slug is `features` | Section slugs sit in every article URL and lock on publish; the short form shares better on phones and survives a later rename of the title (S2) |
 | 22 Dec 2026 | Launch sections and Settings are seeded from a committed NDJSON file, imported with `--missing` | Repeatable if the dataset is ever rebuilt, and a re-run never overwrites the publisher's edits (S2) |
