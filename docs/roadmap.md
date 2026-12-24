@@ -55,7 +55,7 @@ request on a `feat/`, `fix/` or `chore/` branch named after the stage, for examp
 | S0 | Repository and Sanity studio | None | Done, 22 Dec 2026, PR #1 |
 | S1 | Content model decisions and freeze | S0 | Done, 22 Dec 2026, PR #4 |
 | S2 | Seed the studio and click-through test | S1 | Done, 23 Dec 2026, PR #5 |
-| S3 | Publisher guide | S2 | In progress |
+| S3 | Publisher guide | S2 | Done, 24 Dec 2026, PR #6 |
 | S4 | Dataset backups | S2 | Not started |
 | S5 | Repository hygiene and studio CI | S4 | Not started |
 | S6 | Design token audit | S5 | Not started |
@@ -174,17 +174,18 @@ the dataset holds only the seven sections and Settings.
 
 #### S3. Publisher guide
 
-Depends on: S2. Status: In progress.
+Depends on: S2. Status: Done, 24 Dec 2026, PR #6.
 
-- [ ] Write `docs/publisher-guide.md` in plain language: sign in, write, add photos and alt text,
+- [x] Write `docs/publisher-guide.md` in plain language: sign in, write, add photos and alt text,
       publish, schedule with the publish date, correct a story, feature on the homepage, breaking
       banner, what not to draft in Sanity (drafts are readable)
-- [ ] Screenshots from the real studio where a step is not obvious
-- [ ] Scheduling was promised by spec section 8 but built by no stage: add the tasks to S12 and S30
+- [x] Screenshots from the real studio where a step is not obvious
+- [x] Scheduling was promised by spec section 8 but built by no stage: add the tasks to S12 and S30
       and log the decision (added during S3)
 
 **Done when:** a person who has never seen Sanity can follow it to publish an article. Tested for
-real in P3.
+real in P3. Met for this stage: every step was walked in the deployed studio with a test article,
+since deleted.
 
 #### S4. Dataset backups
 
