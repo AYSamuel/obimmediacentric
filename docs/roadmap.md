@@ -182,9 +182,9 @@ Depends on: S2. Status: Done, 24 Dec 2026, PR #6.
 - [x] Screenshots from the real studio where a step is not obvious
 - [x] Scheduling was promised by spec section 8 but built by no stage: add the tasks to S12 and S30
       and log the decision (added during S3)
-- [ ] Document where Unpublish lives in Sanity 7 (the Published perspective) in the guide and
+- [x] Document where Unpublish lives in Sanity 7 (the Published perspective) in the guide and
       `content-model.md`, and replace the tag-typo instruction, which fails once a tag is on a
-      published article (found after PR #6; added to S3)
+      published article (found after PR #6; added to S3, done in PR #7)
 
 **Done when:** a person who has never seen Sanity can follow it to publish an article. Tested for
 real in P3. Met for this stage: every step was walked in the deployed studio with a test article,
