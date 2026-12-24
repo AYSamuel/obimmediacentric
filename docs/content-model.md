@@ -240,8 +240,20 @@ the top level of the URL and a section called "about" would shadow the About pag
 
 Every public slug locks after first publish: `article`, `author`, `section`, `page` and `tag`. Tags
 are included because `/tag/<slug>/` is a public URL that gets shared and indexed like any other,
-and a renamed tag would break its old URL with no redirect behind it. To fix a typo in a
-published tag, unpublish it, correct the slug, and publish again.
+and a renamed tag would break its old URL with no redirect behind it.
+
+To fix a typo in a published tag's slug:
+
+- **Tag not yet on any published article:** unpublish it, correct the slug, and publish again. In
+  Sanity 7, Unpublish appears only in the Published perspective: click the **Published** badge in the
+  document header and the footer's Publish button becomes **Unpublish**. Click the **Draft** badge
+  afterwards to return to the drafts perspective.
+- **Tag already on published articles:** Content Lake refuses to unpublish or delete a document that
+  published documents hold a strong reference to, and `article.tags` uses strong references. Create
+  a new tag with the correct slug, swap it onto each article and republish them, then unpublish or
+  delete the old tag. The misspelt tag URL stops resolving, which is acceptable for a typo.
+
+Verified against the deployed studio and Sanity's documentation, December 2026.
 
 ---
 

@@ -156,6 +156,15 @@ Next to Section and Author there is a **Create** button. **Do not use it for sec
 sections are set up so each has its own colour on the site; a new one needs the developer to add a
 colour first. Creating a new **tag** this way is fine.
 
+**A typo in a tag.** Like a story's slug, a tag's address locks once the tag is published. If you
+spot a typo in it:
+
+- **The tag is not on any published story yet:** open it from **Tags**, take it off the site with
+  **Unpublish** (see [section 11](#11-take-a-story-down)), fix the slug, and publish it again.
+- **The tag is already on published stories:** the studio will not let you unpublish it while
+  stories use it. Create a new tag with the right spelling, swap it onto each of those stories and
+  publish them, then unpublish or delete the old tag.
+
 ## 6. Publish
 
 The **Publish** button is at the bottom right. It stays grey until every required field is filled.
@@ -268,14 +277,34 @@ Leave the other Settings fields alone unless you mean to change the site's name 
 Only for a story that must come off the site, for example for legal reasons. For a mistake, use a
 correction ([section 8](#8-edit-or-correct-a-published-story)) instead.
 
+Either way, the story leaves the website, and anyone with an old link sees a "page not found"
+message.
+
+### Unpublish (use this one)
+
+Unpublishing takes the story off the site but keeps it in the studio as a draft, so you can fix it
+and publish it again later.
+
+1. Open the story.
+2. Click the green **Published** badge at the top of the form. A purple bar says you are looking at
+   the published version.
+3. The **Publish** button at the bottom right has become a red **Unpublish** button. Click it, then
+   confirm.
+4. Click the **Draft** badge at the top to go back to the normal view. Until you do, the whole
+   studio shows only published versions and you cannot edit anything.
+
+![The published view: purple bar at the top, red Unpublish button at the bottom right](publisher-guide/14-unpublish.jpg)
+
+### Delete (only when it must be gone for good)
+
 1. Open the story.
 2. Click the **...** button at the bottom right, next to Publish.
 3. Click **Delete**, then **Delete document** to confirm.
 
 ![The menu next to Publish, with Delete at the bottom](publisher-guide/13-delete.jpg)
 
-The story leaves the website, and anyone with an old link sees a "page not found" message. Deleting is
-hard to undo: a deleted story can sometimes be recovered for a short while, but do not count on it.
+Deleting is hard to undo: a deleted story can sometimes be recovered for a short while, but do not
+count on it.
 
 ## 12. What not to write in the studio
 
@@ -301,4 +330,5 @@ monthly fee.
 | Change the homepage lead | Turn on Homepage lead on the new one, off on the old one, **Publish** both |
 | Breaking news banner | Settings, Show the banner on, text, **Publish** |
 | Turn the banner off | Settings, Show the banner off, **Publish** |
+| Take a story off the site | Click the **Published** badge, **Unpublish**, then click the **Draft** badge |
 | Find out why Publish is grey | Click the red **!** at the top right |

@@ -182,6 +182,9 @@ Depends on: S2. Status: Done, 24 Dec 2026, PR #6.
 - [x] Screenshots from the real studio where a step is not obvious
 - [x] Scheduling was promised by spec section 8 but built by no stage: add the tasks to S12 and S30
       and log the decision (added during S3)
+- [x] Document where Unpublish lives in Sanity 7 (the Published perspective) in the guide and
+      `content-model.md`, and replace the tag-typo instruction, which fails once a tag is on a
+      published article (found after PR #6; added to S3, done in PR #7)
 
 **Done when:** a person who has never seen Sanity can follow it to publish an article. Tested for
 real in P3. Met for this stage: every step was walked in the deployed studio with a test article,
@@ -808,6 +811,7 @@ Newest first.
 
 | Date | Decision | Rationale |
 | --- | --- | --- |
+| 24 Dec 2026 | A typo in a tag slug that is already in use is fixed by a new tag swapped onto its articles, not by unpublishing | Sanity refuses to unpublish a document that published articles reference, so the earlier instruction could not work (S3 follow-up) |
 | 24 Dec 2026 | Scheduling is a future `publishedAt`: the site hides the article until then, and the cache lets it appear without a publish event | Spec section 8 promises it, but no stage built it; a future-dated story would otherwise go live at once with a future date (S3; tasks added to S12 and S30) |
 | 23 Dec 2026 | The slug lock reads publish state from the studio's document store, not its own listener | The separate listener never fired in the deployed studio, so slugs stayed editable until a reload; the store is what the Published badge uses (S2) |
 | 22 Dec 2026 | The Features and Interviews section slug is `features` | Section slugs sit in every article URL and lock on publish; the short form shares better on phones and survives a later rename of the title (S2) |
