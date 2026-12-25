@@ -1,0 +1,110 @@
+# Weekly off-platform backup of the Sanity production dataset to a private Cloudflare R2 bucket.
+# Retention is the bucket's lifecycle rule (90 days), not this file. Restore steps and the setup
+# record are in docs/backups.md.
+
+name: Dataset backup
+
+on:
+  schedule:
+    # Sunday, with Wednesday as a fallback: GitHub schedules are best-effort and can drop a run.
+    # The Wednesday run uploads only when no copy from the last six days exists, so the bucket
+    # holds one scheduled copy a week. 02:30 UTC (03:30 in Lagos), when nobody is editing.
+    - cron: '30 2 * * 0,3'
+  workflow_dispatch:
+  # Runs whenever the backup itself changes, so a change is proven by a real backup. Secrets
+  # come from the `backups` environment, which only the deployment branches it allows can read.
+  push:
+    paths:
+      - .github/workflows/dataset-backup.yml
+      - tools/backup/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dataset-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    environment: backups
+    timeout-minutes: 30
+    env:
+      SANITY_PROJECT_ID: 8r4j3khr
+      SANITY_DATASET: production
+      R2_BUCKET: obim-sanity-backups
+      AWS_DEFAULT_REGION: auto
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 11
+          cache: true
+          cache_dependency_path: sanity/pnpm-lock.yaml
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+
+      # Before anything else: whether this run is needed, and how full the bucket is.
+      - name: Check the R2 budget
+        id: budget
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+        run: |
+          aws s3api list-objects-v2 --bucket "$R2_BUCKET" --endpoint-url "$R2_ENDPOINT" \
+            --output json > "$RUNNER_TEMP/listing.json"
+          node tools/backup/check-budget.ts plan "$RUNNER_TEMP/listing.json" "$GITHUB_EVENT_NAME"
+
+      - name: Install studio dependencies
+        if: steps.budget.outputs.skip != 'true'
+        working-directory: sanity
+        run: pnpm install --frozen-lockfile
+
+      - name: Export the dataset
+        if: steps.budget.outputs.skip != 'true'
+        working-directory: sanity
+        env:
+          SANITY_AUTH_TOKEN: ${{ secrets.SANITY_BACKUP_TOKEN }}
+        run: |
+          name="production-$(date -u +%Y-%m-%dT%H%MZ).tar.gz"
+          echo "EXPORT_NAME=$name" >> "$GITHUB_ENV"
+          pnpm exec sanity datasets export "$SANITY_DATASET" "$RUNNER_TEMP/$name"
+
+      - name: Check the export is complete
+        if: steps.budget.outputs.skip != 'true'
+        env:
+          SANITY_AUTH_TOKEN: ${{ secrets.SANITY_BACKUP_TOKEN }}
+        run: |
+          gzip -t "$RUNNER_TEMP/$EXPORT_NAME"
+          mkdir "$RUNNER_TEMP/extracted"
+          tar -xzf "$RUNNER_TEMP/$EXPORT_NAME" -C "$RUNNER_TEMP/extracted"
+          node tools/backup/verify-export.ts "$RUNNER_TEMP"/extracted/*/
+
+      - name: Upload to R2
+        if: steps.budget.outputs.skip != 'true'
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          R2_ENDPOINT: https://${{ secrets.R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+          BUCKET_BYTES: ${{ steps.budget.outputs.bytes }}
+        run: |
+          local_size=$(stat -c %s "$RUNNER_TEMP/$EXPORT_NAME")
+          # Refuses an upload that would leave the free tier. Staying free beats one more copy.
+          node tools/backup/check-budget.ts fits "$BUCKET_BYTES" "$local_size"
+          aws s3 cp "$RUNNER_TEMP/$EXPORT_NAME" "s3://$R2_BUCKET/$EXPORT_NAME" \
+            --endpoint-url "$R2_ENDPOINT" --no-progress
+          # Read the object back: a backup only counts once its stored size matches the file.
+          remote_size=$(aws s3api head-object --bucket "$R2_BUCKET" --key "$EXPORT_NAME" \
+            --endpoint-url "$R2_ENDPOINT" --query ContentLength --output text)
+          if [ "$local_size" != "$remote_size" ]; then
+            echo "Stored size $remote_size does not match local size $local_size" >&2
+            exit 1
+          fi
+          echo "Stored $EXPORT_NAME ($remote_size bytes) in $R2_BUCKET"
