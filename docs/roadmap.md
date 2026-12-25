@@ -56,7 +56,7 @@ request on a `feat/`, `fix/` or `chore/` branch named after the stage, for examp
 | S1 | Content model decisions and freeze | S0 | Done, 22 Dec 2026, PR #4 |
 | S2 | Seed the studio and click-through test | S1 | Done, 23 Dec 2026, PR #5 |
 | S3 | Publisher guide | S2 | Done, 24 Dec 2026, PR #6 |
-| S4 | Dataset backups | S2 | In progress |
+| S4 | Dataset backups | S2 | Done, 25 Dec 2026, PR #8 |
 | S5 | Repository hygiene and studio CI | S4 | Not started |
 | S6 | Design token audit | S5 | Not started |
 | S7 | Design direction sign-off | S6, P4 | Not started |
@@ -192,19 +192,28 @@ since deleted.
 
 #### S4. Dataset backups
 
-Depends on: S2. Status: In progress.
+Depends on: S2. Status: Done, 25 Dec 2026, PR #8.
 
-- [ ] Decide where exports live off-platform and for how long (decided: private Cloudflare R2
+- [x] Decide where exports live off-platform and for how long (decided: private Cloudflare R2
       bucket, 90 days; see the decision log)
-- [ ] Automate a weekly `sanity dataset export`, token stored as a secret, never in the repo
-- [ ] Run it once and confirm the file is complete
-- [ ] Check each export against the live dataset before upload, and read the stored size back
+- [x] Automate a weekly `sanity dataset export`, token stored as a secret, never in the repo
+- [x] Run it once and confirm the file is complete
+- [x] Check each export against the live dataset before upload, and read the stored size back
       (added during S4: the CLI silently skips assets it cannot download)
-- [ ] Record the setup, secrets and limits in `docs/backups.md` (added during S4)
-- [ ] Refuse any upload that would leave R2's free tier, and keep one scheduled copy a week (added
+- [x] Record the setup, secrets and limits in `docs/backups.md` (added during S4)
+- [x] Refuse any upload that would leave R2's free tier, and keep one scheduled copy a week (added
       during S4: no charges allowed)
+- [x] Remove `feat/s4-dataset-backups` from the `backups` environment (done 25 Dec 2026, before
+      merge; only `main` can read the secrets)
+- [ ] Fail the job loudly from 7 GB, while still storing the copy, so the cap is a decision made in
+      advance and never a silent stop when the archive is biggest; set a Cloudflare budget alert
+      as the backstop for any spend (added after PR #8; done in the S4 follow-up PR)
 
 **Done when:** a dated export exists outside Sanity and the next one runs without anyone touching it.
+Met for the first half: run 51743559432 stored and read back `production-2026-12-25T0658Z.tar.gz`,
+matching the live dataset. The schedule only fires from `main`, so the first unattended run is the
+Sunday after merge. Proven only on a near-empty dataset (8 documents, no images); the full round
+trip is re-verified in S43.
 
 #### S5. Repository hygiene and studio CI
 
@@ -617,6 +626,10 @@ Depends on: S41. Status: Not started.
 Depends on: S42. Status: Not started.
 
 - [ ] Import the latest S4 export into a scratch dataset and point a preview at it
+- [ ] Run this only once at least 20 real articles with photos exist (S4 was proven on 8 documents
+      and no images). Confirm the export's asset count matches the dataset, every image renders
+      from the restored dataset, and record the export size and the projected weeks until the
+      9 GB cap in `docs/backups.md` (added after S4)
 
 **Done when:** the restored dataset renders the site correctly.
 
