@@ -59,7 +59,7 @@ request on a `feat/`, `fix/` or `chore/` branch named after the stage, for examp
 | S2 | Seed the studio and click-through test | S1 | Done, 23 Dec 2026, PR #5 |
 | S3 | Publisher guide | S2 | Done, 24 Dec 2026, PR #6 |
 | S4 | Dataset backups | S2 | Done, 25 Dec 2026, PR #8 |
-| S5 | Repository hygiene and studio CI | S4 | In progress |
+| S5 | Repository hygiene and studio CI | S4 | Done, 25 Dec 2026, PR #11 |
 | S6 | Design token audit | S5 | Not started |
 | S7 | Design direction sign-off | S6, P4 | Not started |
 | S8 | Astro scaffold and tooling | S7 | Not started |
@@ -232,15 +232,18 @@ rehearsal below and T1 (real articles with photos) prove the round trip.
 
 #### S5. Repository hygiene and studio CI
 
-Depends on: S4. Status: In progress.
+Depends on: S4. Status: Done, 25 Dec 2026, PR #11.
 
-- [ ] Branch protection on `main`: pull request required, no direct pushes
-- [ ] CI on pull requests for `sanity/`: lint, typecheck, schema validate, build
-- [ ] CI also typechecks the backup scripts in `tools/` and lints every workflow with actionlint
+- [x] Branch protection on `main`: pull request required, no direct pushes (ruleset "Protect main",
+      id 30520392: Studio and Workflows checks required, no force push or deletion, no bypass)
+- [x] CI on pull requests for `sanity/`: lint, typecheck, schema validate, build
+- [x] CI also typechecks the backup scripts in `tools/` and lints every workflow with actionlint
       (both deferred from S4: no Node types and no local Docker at the time)
-- [ ] Update `README.md`: status, layout, how to run the studio, link to this roadmap
+- [x] Update `README.md`: status, layout, how to run the studio, link to this roadmap
 
 **Done when:** a direct push to `main` is refused and a broken schema fails CI.
+Met: a direct push to `main` was refused with GH013 and `main` stayed at b4f246b; a planted unknown
+field type failed "Validate the schema" in run 51846771816, and its revert passed in run 51848030967.
 
 #### S6. Design token audit
 
@@ -867,6 +870,8 @@ Newest first.
 
 | Date | Decision | Rationale |
 | --- | --- | --- |
+| 25 Dec 2026 | `main` is protected by a ruleset with no bypass, admins included; CI checks required, 0 approvals | One maintainer cannot approve their own PRs; a bypass for the owner would make "no direct pushes" a habit, not a rule (S5) |
+| 25 Dec 2026 | CI runs on every pull request with no path filter; schema validation blocks on errors, not warnings | A required check that never starts blocks docs-only PRs forever; a run costs about 30 seconds of free minutes (S5) |
 | 25 Dec 2026 | From 7 GB the backup job stores its copy, then fails on purpose; Cloudflare budget alert at $0.01 as backstop | A stop at the cap must be decided weeks ahead, never discovered; Cloudflare alerts inform but never cap |
 | 25 Dec 2026 | Triggered items (T) run on an event, not in stage order | The real-data backup check is due in about three weeks of publishing; S43 is far later |
 | 24 Dec 2026 | Dataset exports go to a private Cloudflare R2 bucket, kept 90 days, on the developer's account until P2 | The repo is public, so its artifacts are downloadable by anyone; private Actions storage is too small once images accumulate; R2 is in the stack already. Rolling backups make the later move lossless (S4) |
