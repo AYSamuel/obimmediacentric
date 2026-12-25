@@ -9,7 +9,9 @@ export default defineConfig({
   title: 'Obimmediacentric',
 
   projectId: '8r4j3khr',
-  dataset: 'production',
+  // Local dev can open another dataset (a restored backup) with SANITY_STUDIO_DATASET. Builds and
+  // deploys ignore it, so a stray variable can never point the publisher's studio elsewhere.
+  dataset: isDev ? (process.env.SANITY_STUDIO_DATASET ?? 'production') : 'production',
 
   // The query playground is a developer tool; keep it out of the publisher's deployed studio.
   plugins: [structureTool({structure}), ...(isDev ? [visionTool()] : [])],
