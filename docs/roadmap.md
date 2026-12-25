@@ -56,7 +56,7 @@ request on a `feat/`, `fix/` or `chore/` branch named after the stage, for examp
 | S1 | Content model decisions and freeze | S0 | Done, 22 Dec 2026, PR #4 |
 | S2 | Seed the studio and click-through test | S1 | Done, 23 Dec 2026, PR #5 |
 | S3 | Publisher guide | S2 | Done, 24 Dec 2026, PR #6 |
-| S4 | Dataset backups | S2 | Not started |
+| S4 | Dataset backups | S2 | In progress |
 | S5 | Repository hygiene and studio CI | S4 | Not started |
 | S6 | Design token audit | S5 | Not started |
 | S7 | Design direction sign-off | S6, P4 | Not started |
@@ -192,11 +192,17 @@ since deleted.
 
 #### S4. Dataset backups
 
-Depends on: S2. Status: Not started.
+Depends on: S2. Status: In progress.
 
-- [ ] Decide where exports live off-platform and for how long
+- [ ] Decide where exports live off-platform and for how long (decided: private Cloudflare R2
+      bucket, 90 days; see the decision log)
 - [ ] Automate a weekly `sanity dataset export`, token stored as a secret, never in the repo
 - [ ] Run it once and confirm the file is complete
+- [ ] Check each export against the live dataset before upload, and read the stored size back
+      (added during S4: the CLI silently skips assets it cannot download)
+- [ ] Record the setup, secrets and limits in `docs/backups.md` (added during S4)
+- [ ] Refuse any upload that would leave R2's free tier, and keep one scheduled copy a week (added
+      during S4: no charges allowed)
 
 **Done when:** a dated export exists outside Sanity and the next one runs without anyone touching it.
 
@@ -592,6 +598,9 @@ Depends on: S39. Status: Not started.
 Depends on: S40. Status: Not started.
 
 - [ ] Uptime and error monitoring, alerts to the developer
+- [ ] Alert when the newest dataset backup in R2 is more than 8 days old: a silent stop, such as
+      GitHub disabling the schedule after 60 quiet days, alerts by its silence (added during S4)
+- [ ] Alert when the backup bucket passes 7 GB, 80% of its 9 GB free-tier cap (added during S4)
 
 **Done when:** a test alert arrives.
 
@@ -664,6 +673,9 @@ Depends on: P1. Status: Not started.
       branch protection after the transfer
 - [ ] Make him owner of the Sanity project, developer stays admin
 - [ ] Give the developer access to the Cloudflare account
+- [ ] Recreate the backup bucket and its R2 token in his Cloudflare account, replace the GitHub
+      secrets, and delete the developer-account bucket after 90 days (added during S4; see
+      `docs/backups.md`)
 - [ ] Account inventory kept outside the repo: account, owner email, 2FA, recovery, who has access
 
 **Done when:** he owns every account and the inventory is shared with him.
@@ -811,6 +823,10 @@ Newest first.
 
 | Date | Decision | Rationale |
 | --- | --- | --- |
+| 24 Dec 2026 | Dataset exports go to a private Cloudflare R2 bucket, kept 90 days, on the developer's account until P2 | The repo is public, so its artifacts are downloadable by anyone; private Actions storage is too small once images accumulate; R2 is in the stack already. Rolling backups make the later move lossless (S4) |
+| 24 Dec 2026 | Backups must stay inside R2's free tier: uploads past 9 GB are refused | The publisher pays nothing for backups; at the cap backups stop loudly rather than bill (S4) |
+| 24 Dec 2026 | Backups scheduled twice a week, the second only a fallback, so one copy a week | GitHub schedules are best-effort and can drop a run; one copy a week halves storage against the free tier (S4) |
+| 24 Dec 2026 | Backup secrets live in a `backups` GitHub environment limited to `main` | A pushed branch cannot read them (S4) |
 | 24 Dec 2026 | A typo in a tag slug that is already in use is fixed by a new tag swapped onto its articles, not by unpublishing | Sanity refuses to unpublish a document that published articles reference, so the earlier instruction could not work (S3 follow-up) |
 | 24 Dec 2026 | Scheduling is a future `publishedAt`: the site hides the article until then, and the cache lets it appear without a publish event | Spec section 8 promises it, but no stage built it; a future-dated story would otherwise go live at once with a future date (S3; tasks added to S12 and S30) |
 | 23 Dec 2026 | The slug lock reads publish state from the studio's document store, not its own listener | The separate listener never fired in the deployed studio, so slugs stayed editable until a reload; the store is what the Published badge uses (S2) |
@@ -840,7 +856,7 @@ Each question is closed in the stage or item named.
 
 | Question | Closed in |
 | --- | --- |
-| Where do dataset exports live, and for how long? | S4 |
+| When the image library nears 650 MB, how do backups stay free (images once, fewer weeks)? | S41 |
 | Which publisher-owned GitHub account or organisation holds the repo? | P2 |
 | Does the publisher want audio, and in what form? | P4 |
 | What does the publisher like about Punch? | P4 |
