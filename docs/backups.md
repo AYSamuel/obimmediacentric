@@ -102,9 +102,21 @@ A leaked token gets rotated: revoke it where it was made, create a new one, repl
 
 ## Restoring
 
-Rehearsed and written up properly in S43. The outline:
+Rehearsed on 25 Dec 2026 with `production-2026-12-25T0735Z.tar.gz` (8 documents, no images). The
+full drill with real photos is T1; S43 rehearses it again before launch. From `sanity/`:
 
-1. Download the export from the R2 bucket in the Cloudflare dashboard
-2. Import into a new, empty dataset first, never straight over `production`:
-   `pnpm exec sanity datasets import <file>.tar.gz <dataset>` from `sanity/`
-3. Check it in the studio, then decide whether to switch to it or copy documents back
+1. Download the export. Dashboard: R2, `obim-sanity-backups`, the newest file. Or
+   `pnpm dlx wrangler r2 object get obim-sanity-backups/<file> --remote --file <file>`
+2. Import into a new, empty dataset, never straight over `production`. The free plan allows two
+   datasets, so there is room for exactly one restore at a time:
+   `pnpm exec sanity datasets create restore-test --visibility public`, then
+   `pnpm exec sanity datasets import <file> restore-test`
+3. Open the local studio against it: `SANITY_STUDIO_DATASET=restore-test pnpm exec sanity dev`.
+   Only local dev reads this variable; builds and deploys always use `production`
+4. Check the content, then decide whether to switch to it or copy documents back
+5. Delete the copy when done: `pnpm exec sanity datasets delete restore-test --force`
+
+What the rehearsal showed: the import reported 8 documents; every document matched production
+field for field (revision and timestamps aside); the studio's requests went to
+`/data/query/restore-test` and listed all seven sections and Settings; the dataset was then
+deleted and production was left with its 8 documents.

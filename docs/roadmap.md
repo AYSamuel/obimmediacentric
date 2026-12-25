@@ -213,15 +213,16 @@ Depends on: S2. Status: Done, 25 Dec 2026, PR #8.
       during S4: no charges allowed)
 - [x] Remove `feat/s4-dataset-backups` from the `backups` environment (done 25 Dec 2026, before
       merge; only `main` can read the secrets)
-- [ ] Fail the job loudly from 7 GB, while still storing the copy, so the cap is a decision made in
-      advance and never a silent stop when the archive is biggest (added after PR #8; done in the
-      S4 follow-up PR, proven by the backup run its merge triggers)
+- [x] Fail the job loudly from 7 GB, while still storing the copy, so the cap is a decision made in
+      advance and never a silent stop when the archive is biggest (added after PR #8; done in
+      PR #9, its merge run 51748430367 green)
 - [x] Cloudflare budget alert "Any spend (backup guard)" at $0.01, to the developer's login email,
       as the backstop for any spend; the default $10 alert left as it was (done 25 Dec 2026)
-- [ ] Restore rehearsal: import the newest backup with `sanity datasets import` into a second
+- [x] Restore rehearsal: import the newest backup with `sanity datasets import` into a second
       dataset (the free plan allows two; production uses one), open the studio against it and check
       content renders, then delete that dataset. Proves the archive restores, not only that it is
-      intact (added after PR #8; before S43)
+      intact (added after PR #8; before S43). Done 25 Dec 2026: 8 of 8 documents identical, studio
+      rendered from `restore-test`, dataset deleted; steps in `docs/backups.md`
 
 **Done when:** a dated export exists outside Sanity and the next one runs without anyone touching it.
 Met for the first half: run 51743559432 stored and read back `production-2026-12-25T0658Z.tar.gz`,
