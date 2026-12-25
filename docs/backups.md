@@ -83,6 +83,10 @@ A leaked token gets rotated: revoke it where it was made, create a new one, repl
   launch there may not be. S41 adds an alert when the newest backup is more than 8 days old, which
   catches this and any other silent stop.
 - **Large photo libraries fill the free tier.** See "Staying free".
+- **Wrangler misreports deletes on locked objects.** `wrangler r2 object delete` prints "Delete
+  complete" while the lock keeps the object; it was still downloadable afterwards (tested 25 Dec
+  2026). The dashboard's bucket size and object count also lag by minutes. Check an object by
+  downloading it, not from those messages.
 - **The export is not a restore.** Until S43 has imported one into a scratch dataset, these files
   are believed good, not known good.
 
