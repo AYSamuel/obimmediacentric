@@ -43,6 +43,8 @@ request on a `feat/`, `fix/` or `chore/` branch named after the stage, for examp
    needs in the open questions.
 5. **Publisher items:** update their status whenever news arrives, in the next PR.
 6. **Decisions:** any decision made during a stage goes in the decision log with its date.
+7. **Triggered items (T):** checked at the start of every session. They run when their trigger is
+   met, whatever stage is in progress, in their own `fix/` or `chore/` PR.
 
 ---
 
@@ -99,6 +101,12 @@ request on a `feat/`, `fix/` or `chore/` branch named after the stage, for examp
 | S44 | Launch readiness review | S43, P5, P6, P7 | Not started |
 | S45 | Production launch on the domain | S44, P1 | Not started |
 | S46 | First-week watch and retro | S45, P8 | Not started |
+
+### Triggered items
+
+| # | Item | Trigger | Status |
+| --- | --- | --- | --- |
+| T1 | Real-data backup round trip | 20 published articles with photos (the backup run log prints the count and a notice) | Not started |
 
 ### Publisher track
 
@@ -206,14 +214,20 @@ Depends on: S2. Status: Done, 25 Dec 2026, PR #8.
 - [x] Remove `feat/s4-dataset-backups` from the `backups` environment (done 25 Dec 2026, before
       merge; only `main` can read the secrets)
 - [ ] Fail the job loudly from 7 GB, while still storing the copy, so the cap is a decision made in
-      advance and never a silent stop when the archive is biggest; set a Cloudflare budget alert
-      as the backstop for any spend (added after PR #8; done in the S4 follow-up PR)
+      advance and never a silent stop when the archive is biggest (added after PR #8; done in the
+      S4 follow-up PR, proven by the backup run its merge triggers)
+- [x] Cloudflare budget alert "Any spend (backup guard)" at $0.01, to the developer's login email,
+      as the backstop for any spend; the default $10 alert left as it was (done 25 Dec 2026)
+- [ ] Restore rehearsal: import the newest backup with `sanity datasets import` into a second
+      dataset (the free plan allows two; production uses one), open the studio against it and check
+      content renders, then delete that dataset. Proves the archive restores, not only that it is
+      intact (added after PR #8; before S43)
 
 **Done when:** a dated export exists outside Sanity and the next one runs without anyone touching it.
 Met for the first half: run 51743559432 stored and read back `production-2026-12-25T0658Z.tar.gz`,
 matching the live dataset. The schedule only fires from `main`, so the first unattended run is the
-Sunday after merge. Proven only on a near-empty dataset (8 documents, no images); the full round
-trip is re-verified in S43.
+Sunday after merge. Proven only on a near-empty dataset (8 documents, no images); the restore
+rehearsal below and T1 (real articles with photos) prove the round trip.
 
 #### S5. Repository hygiene and studio CI
 
@@ -626,10 +640,6 @@ Depends on: S41. Status: Not started.
 Depends on: S42. Status: Not started.
 
 - [ ] Import the latest S4 export into a scratch dataset and point a preview at it
-- [ ] Run this only once at least 20 real articles with photos exist (S4 was proven on 8 documents
-      and no images). Confirm the export's asset count matches the dataset, every image renders
-      from the restored dataset, and record the export size and the projected weeks until the
-      9 GB cap in `docs/backups.md` (added after S4)
 
 **Done when:** the restored dataset renders the site correctly.
 
@@ -664,6 +674,24 @@ Depends on: S45, P8. Status: Not started.
 **Done when:** seven clean days, and the retro's actions are added to this file.
 
 ---
+
+## Triggered items
+
+#### T1. Real-data backup round trip
+
+Trigger: 20 published articles with photos. Expected about three weeks into daily publishing, long
+before S43. Status: Not started.
+
+S4 and its restore rehearsal were proven on 8 documents and no images. Assets are where the cap and
+the restore are really tested.
+
+- [ ] Confirm the newest export's asset count matches the dataset
+- [ ] Restore it into a second dataset, check every image renders, then delete that dataset
+- [ ] Record the export size, the growth per week and the projected weeks until the 7 GB warning
+      and 9 GB cap in `docs/backups.md`; if under six months, decide how backups stay free (the
+      open question below)
+
+**Done when:** a real backup with photos has been restored and the cap date is known.
 
 ## Publisher track
 
@@ -836,6 +864,8 @@ Newest first.
 
 | Date | Decision | Rationale |
 | --- | --- | --- |
+| 25 Dec 2026 | From 7 GB the backup job stores its copy, then fails on purpose; Cloudflare budget alert at $0.01 as backstop | A stop at the cap must be decided weeks ahead, never discovered; Cloudflare alerts inform but never cap |
+| 25 Dec 2026 | Triggered items (T) run on an event, not in stage order | The real-data backup check is due in about three weeks of publishing; S43 is far later |
 | 24 Dec 2026 | Dataset exports go to a private Cloudflare R2 bucket, kept 90 days, on the developer's account until P2 | The repo is public, so its artifacts are downloadable by anyone; private Actions storage is too small once images accumulate; R2 is in the stack already. Rolling backups make the later move lossless (S4) |
 | 24 Dec 2026 | Backups must stay inside R2's free tier: uploads past 9 GB are refused | The publisher pays nothing for backups; at the cap backups stop loudly rather than bill (S4) |
 | 24 Dec 2026 | Backups scheduled twice a week, the second only a fallback, so one copy a week | GitHub schedules are best-effort and can drop a run; one copy a week halves storage against the free tier (S4) |
@@ -869,7 +899,7 @@ Each question is closed in the stage or item named.
 
 | Question | Closed in |
 | --- | --- |
-| When the image library nears 650 MB, how do backups stay free (images once, fewer weeks)? | S41 |
+| When the image library nears 650 MB, how do backups stay free (images once, fewer weeks)? | T1, or the first 7 GB warning |
 | Which publisher-owned GitHub account or organisation holds the repo? | P2 |
 | Does the publisher want audio, and in what form? | P4 |
 | What does the publisher like about Punch? | P4 |
