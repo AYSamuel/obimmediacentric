@@ -1,0 +1,18 @@
+{
+  // Typechecks the scripts in tools/, which Node 24 runs directly by stripping types.
+  // They have no package of their own, so the compiler and Node's types come from sanity/.
+  "compilerOptions": {
+    "target": "esnext",
+    "module": "preserve",
+    "moduleDetection": "force",
+    "strict": true,
+    "noEmit": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true,
+    "skipLibCheck": true,
+    "typeRoots": ["../sanity/node_modules/@types"],
+    "types": ["node"]
+  },
+  "include": ["**/*.ts"]
+}

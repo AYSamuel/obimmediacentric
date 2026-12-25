@@ -59,7 +59,7 @@ request on a `feat/`, `fix/` or `chore/` branch named after the stage, for examp
 | S2 | Seed the studio and click-through test | S1 | Done, 23 Dec 2026, PR #5 |
 | S3 | Publisher guide | S2 | Done, 24 Dec 2026, PR #6 |
 | S4 | Dataset backups | S2 | Done, 25 Dec 2026, PR #8 |
-| S5 | Repository hygiene and studio CI | S4 | Not started |
+| S5 | Repository hygiene and studio CI | S4 | In progress |
 | S6 | Design token audit | S5 | Not started |
 | S7 | Design direction sign-off | S6, P4 | Not started |
 | S8 | Astro scaffold and tooling | S7 | Not started |
@@ -232,10 +232,12 @@ rehearsal below and T1 (real articles with photos) prove the round trip.
 
 #### S5. Repository hygiene and studio CI
 
-Depends on: S4. Status: Not started.
+Depends on: S4. Status: In progress.
 
 - [ ] Branch protection on `main`: pull request required, no direct pushes
 - [ ] CI on pull requests for `sanity/`: lint, typecheck, schema validate, build
+- [ ] CI also typechecks the backup scripts in `tools/` and lints every workflow with actionlint
+      (both deferred from S4: no Node types and no local Docker at the time)
 - [ ] Update `README.md`: status, layout, how to run the studio, link to this roadmap
 
 **Done when:** a direct push to `main` is refused and a broken schema fails CI.

@@ -4,9 +4,11 @@ Online news site for Obimmediacentric.com. Nigerian general news, published dail
 
 ## Status
 
-Pre-build. The spec is written, no application code exists yet.
+The Sanity studio is live and the content model is frozen, so the publisher can write now. The
+public site is not built yet. Backups of the dataset run twice a week.
 
-Start here: [`docs/spec.md`](docs/spec.md).
+Progress, stage by stage, lives in [`docs/roadmap.md`](docs/roadmap.md), the only tracker. The
+build spec is [`docs/spec.md`](docs/spec.md).
 
 ## Stack
 
@@ -17,23 +19,50 @@ Start here: [`docs/spec.md`](docs/spec.md).
 | Hosting | Cloudflare Workers |
 | DNS, CDN, WAF | Cloudflare |
 | Images | Sanity asset pipeline |
+| Backups | Cloudflare R2, via GitHub Actions |
 
 ## Layout
 
 ```
-docs/spec.md    The build spec. Content model, routes, build sequence, acceptance criteria.
-CLAUDE.md       Conventions for Claude Code sessions in this repo.
+docs/                 Spec, content model, components, design system, logo, roadmap,
+                      publisher guide, backups
+sanity/               The Sanity studio (schema, desk structure, launch seed data)
+src/                  The Astro site: design tokens and logo so far
+tools/backup/         Scripts the backup workflow runs
+.github/workflows/    CI on pull requests, and the dataset backup
+CLAUDE.md             Conventions for Claude Code sessions in this repo
 ```
 
-Application code lands at the repo root once the build starts, with the Sanity studio in its own
-directory.
+## Running the studio
 
-## Next steps
+Needs Node 24 and pnpm 11. From `sanity/`:
 
-1. Register the domain and set up accounts (spec section 13, step 1)
-2. Stand up Sanity and the content model so writing can begin (step 2)
-3. Design tokens, once the logo and design direction land (step 3)
+```
+pnpm install
+pnpm exec sanity dev        # http://localhost:3333, signs in with your Sanity account
+```
+
+The checks CI runs on every pull request, from `sanity/`:
+
+```
+pnpm exec eslint .
+pnpm exec tsc --noEmit
+pnpm exec tsc -p ../tools/tsconfig.json
+pnpm exec sanity schema validate --level error
+pnpm exec sanity build --yes
+```
+
+Workflows are also linted with [actionlint](https://github.com/rhysd/actionlint).
+
+Deploying the studio (`pnpm exec sanity deploy`) publishes it at obimmediacentric.sanity.studio.
+Restoring a backup is covered in [`docs/backups.md`](docs/backups.md).
+
+## Working on the repo
+
+`main` is protected: every change goes through a pull request, and CI must pass before it merges.
+Work follows the roadmap one stage at a time, one branch and one pull request per stage.
 
 ## Running costs
 
-Roughly $20 a year for the domain. Cloudflare and Sanity free tiers cover the rest at this scale.
+Roughly $20 a year for the domain. Cloudflare (including R2 for backups) and Sanity free tiers
+cover the rest at this scale. A $0.01 Cloudflare budget alert flags any spend.
