@@ -10,7 +10,7 @@ export const section = defineType({
     defineField({
       name: 'title',
       title: 'Title',
-      type: 'notARealType',
+      type: 'string',
       validation: (rule) => rule.required(),
     }),
     // Sections and pages both sit at the top level of the URL, so their slugs must not collide.
