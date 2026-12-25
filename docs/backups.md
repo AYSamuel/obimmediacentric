@@ -12,7 +12,7 @@ is rehearsed in S43.
 | --- | --- |
 | Sundays, 02:30 UTC (03:30 in Lagos) | The weekly copy |
 | Wednesdays, same time | Fallback only: uploads when no copy from the last six days exists. GitHub schedules are best-effort and can drop a run |
-| Any push that changes the workflow or `tools/backup/` | A change to the backup is proven by a real backup |
+| A merge to `main` that changes the workflow or `tools/backup/` | A change to the backup is proven by a real backup |
 | By hand, from the Actions tab ("Run workflow") | Before a risky change, such as a schema migration |
 
 Each run:
@@ -28,6 +28,8 @@ Each run:
 4. Refuses to upload if the file would take the bucket past the free-tier cap (see "Staying free"),
    otherwise uploads it to R2 as `production-<UTC date and time>.tar.gz`, then reads the stored
    size back and fails if it differs
+5. Fails on purpose, after storing the copy, when the bucket holds 7 GB or more (see "Staying
+   free")
 
 A failed run emails whoever last edited the schedule line in the workflow.
 
@@ -55,8 +57,16 @@ library. The job refuses any upload that would take the bucket past **9 GB**, wh
 average under the 10 GB free line. At the cap, backups stop and the run fails loudly; nothing is
 charged. Because copies are locked for 90 days, space frees up only as old copies expire.
 
-The cap is reached when the image library is around 650 MB. Before that, the S41 freshness alert
-and the run logs ("Bucket: N copies, X GB of the 9.00 GB cap") show it coming. The options then,
+Hitting the cap is never a surprise. From **7 GB** every run still stores its copy and then fails on
+purpose, so each weekly run shows red and emails, with weeks of headroom left to decide. The run log
+also prints "Bucket: N copies, X GB of the 9.00 GB cap" every time.
+
+Backstop: a Cloudflare budget alert at $0.01 emails if the account is ever billed for anything.
+Cloudflare's alerts only inform, never cap, and fire the day after the spend, so this catches a
+mistake; it does not prevent one.
+
+The cap is reached when the image library is around 650 MB, and the warning zone when it is around
+500 MB. T1 in the roadmap measures the real growth rate once articles carry photos. The options then,
 in order of preference: back up each image once instead of in every copy (the fix that scales),
 keep fewer weeks, or accept a small bill. That is a decision for then, logged in the roadmap.
 

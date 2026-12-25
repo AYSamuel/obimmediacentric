@@ -11,9 +11,10 @@ on:
     # holds one scheduled copy a week. 02:30 UTC (03:30 in Lagos), when nobody is editing.
     - cron: '30 2 * * 0,3'
   workflow_dispatch:
-  # Runs whenever the backup itself changes, so a change is proven by a real backup. Secrets
-  # come from the `backups` environment, which only the deployment branches it allows can read.
+  # Runs when a change to the backup reaches main, so the change is proven by a real backup.
+  # Only main: the `backups` environment, which holds the secrets, allows no other branch.
   push:
+    branches: [main]
     paths:
       - .github/workflows/dataset-backup.yml
       - tools/backup/**
@@ -108,3 +109,5 @@ jobs:
             exit 1
           fi
           echo "Stored $EXPORT_NAME ($remote_size bytes) in $R2_BUCKET"
+          # Last, so the copy above is kept: from 7 GB every run fails on purpose and emails.
+          node tools/backup/check-budget.ts zone "$BUCKET_BYTES" "$local_size"

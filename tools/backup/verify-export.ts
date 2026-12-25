@@ -76,6 +76,20 @@ async function main(): Promise<void> {
 
   console.log(`Exported: ${contentDocs.length} documents, ${binaries} asset files`)
 
+  // The real-data restore check (roadmap T1) triggers at 20 published articles with photos.
+  const published = (doc: Doc): boolean =>
+    !doc._id.startsWith('drafts.') && !doc._id.startsWith('versions.')
+  const withPhoto = docs.filter((doc) => {
+    if (doc._type !== 'article' || !published(doc)) return false
+    const image = (doc as Doc & {featuredImage?: {asset?: unknown; _sanityAsset?: unknown}})
+      .featuredImage
+    return Boolean(image?.asset ?? image?._sanityAsset)
+  }).length
+  console.log(`Published articles with photos: ${withPhoto}`)
+  if (withPhoto >= 20) {
+    console.log('::notice::20 published articles with photos reached: run roadmap T1')
+  }
+
   if (skipLive) {
     console.log('Live comparison skipped (--skip-live)')
     return

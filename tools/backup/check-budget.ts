@@ -7,6 +7,10 @@
 //     run is a fallback for a dropped Sunday run, not a second copy).
 //   node tools/backup/check-budget.ts fits <bucket-bytes> <new-file-bytes>
 //     Fails when the upload would take the bucket past the cap.
+//   node tools/backup/check-budget.ts zone <bucket-bytes> <new-file-bytes>
+//     Run after a successful upload. Fails the job when the bucket is in the warning zone (7 GB
+//     and up), so every run from there shows red and emails, while copies keep landing. The cap
+//     becomes a decision made weeks ahead, never a silent stop when the archive is biggest.
 //
 // Why 9 GB: the free tier is 10 GB-month of storage. Staying under 9 GB at every moment keeps the
 // monthly average under 10 GB with room for rounding. Objects are locked for 90 days, so space
@@ -15,6 +19,7 @@
 import {readFileSync, appendFileSync} from 'node:fs'
 
 const CAP_BYTES = 9_000_000_000
+const WARN_BYTES = 7_000_000_000
 const SKIP_IF_NEWER_THAN_MS = 6 * 24 * 60 * 60 * 1000
 
 type Listing = {Contents?: {Key: string; Size: number; LastModified: string}[]}
@@ -59,7 +64,20 @@ function fits(bucketBytes: number, newBytes: number): void {
   console.log(`Upload fits: bucket will hold ${gb(after)}`)
 }
 
+function zone(bucketBytes: number, newBytes: number): void {
+  if (!Number.isFinite(bucketBytes) || !Number.isFinite(newBytes)) fail('sizes must be numbers')
+  const after = bucketBytes + newBytes
+  if (after >= WARN_BYTES) {
+    fail(
+      `this copy was stored, but the bucket now holds ${gb(after)}: past the ${gb(WARN_BYTES)} ` +
+        `warning line, with uploads refused from ${gb(CAP_BYTES)}. Decide now how backups stay ` +
+        'free; see docs/backups.md, "Staying free". This run fails on purpose until then.',
+    )
+  }
+}
+
 const [command, first, second] = process.argv.slice(2)
 if (command === 'plan' && first && second) plan(first, second)
 else if (command === 'fits' && first && second) fits(Number(first), Number(second))
-else fail('usage: plan <list.json> <event-name> | fits <bucket-bytes> <new-file-bytes>')
+else if (command === 'zone' && first && second) zone(Number(first), Number(second))
+else fail('usage: plan <list.json> <event> | fits|zone <bucket-bytes> <new-file-bytes>')
